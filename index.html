@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Work Schedule Manager</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 25px;
+        }
+        
+        .app-wrapper {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .header-section {
+            text-align: center;
+            margin-bottom: 35px;
+            padding: 25px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .main-title {
+            color: #2d3748;
+            font-size: 2.5em;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+        
+        .subtitle {
+            color: #4a5568;
+            font-size: 1.1em;
+        }
+        
+        .form-section, .schedule-section {
+            background: white;
+            padding: 28px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .section-heading {
+            color: #2d3748;
+            border-left: 5px solid #4299e1;
+            padding-left: 15px;
+            margin-bottom: 22px;
+            font-size: 1.5em;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4a5568;
+            font-weight: 600;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 13px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            border-color: #4299e1;
+            outline: none;
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+            color: white;
+            padding: 14px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .schedule-items {
+            display: grid;
+            gap: 20px;
+        }
+        
+        .schedule-item {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 22px;
+            background: #f8fafc;
+            transition: all 0.3s;
+        }
+        
+        .schedule-item:hover {
+            border-color: #cbd5e0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .item-title {
+            color: #2d3748;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+        
+        .item-detail {
+            color: #4a5568;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: flex-start;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            min-width: 100px;
+            color: #718096;
+        }
+        
+        .assigned-person {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        
+        .action-btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: all 0.2s;
+        }
+        
+        .assign-btn {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+        }
+        
+        .remove-btn {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+            color: white;
+        }
+        
+        .loading-text {
+            text-align: center;
+            color: #718096;
+            font-style: italic;
+            padding: 30px;
+        }
+        
+        .no-data {
+            text-align: center;
+            color: #a0aec0;
+            padding: 30px;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <div class="header-section">
+            <h1 class="main-title">Work Schedule Manager</h1>
+            <p class="subtitle">Organize and assign work schedules efficiently</p>
+        </div>
+
+        <div class="form-section">
+            <h2 class="section-heading">Add New Schedule Entry</h2>
+            <form id="scheduleForm">
+                <div class="input-group">
+                    <label class="input-label">Date & Time</label>
+                    <input type="datetime-local" class="form-control" id="scheduleDateTime" required>
+                </div>
+                
+                <div class="input-group">
+                    <label class="input-label">Position</label>
+                    <input type="text" class="form-control" id="positionInput" placeholder="Enter position (e.g., Sales Associate)" required>
+                </div>
+                
+                <div class="input-group">
+                    <label class="input-label">Additional Information</label>
+                    <textarea class="form-control" id="infoInput" placeholder="Add any relevant notes or details" rows="3"></textarea>
+                </div>
+                
+                <button type="submit" class="submit-btn">Create Schedule Entry</button>
+            </form>
+        </div>
+
+        <div class="schedule-section">
+            <h2 class="section-heading">Current Schedule</h2>
+            <div id="scheduleList">
+                <p class="loading-text">Retrieving schedule data...</p>
+            </div>
+        </div>
+    </div>
+
+<script type="module">
+    // Firebase SDK imports
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-app.js";
+    import { 
+        getFirestore, 
+        collection, 
+        addDoc, 
+        updateDoc, 
+        doc, 
+        onSnapshot, 
+        query, 
+        orderBy 
+    } from "https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore.js";
+
+    // Firebase setup configuration
+    const firebaseSettings = {
+        apiKey: "AIzaSyC7uyE9YJ1ArWvaJwzy4nvb3GSgUByGMR4",
+        authDomain: "shift-rota-lite-7a748.firebaseapp.com",
+        projectId: "shift-rota-lite-7a748",
+        storageBucket: "shift-rota-lite-7a748.firebasestorage.app",
+        messagingSenderId: "901254683268",
+        appId: "1:901254683268:web:6e03dff3d4e17740ef40d1"
+    };
+
+    // Initialize Firebase application
+    const firebaseApp = initializeApp(firebaseSettings);
+    const database = getFirestore(firebaseApp);
+
+    console.log("Application initialized successfully");
+
+    // DOM element references
+    const scheduleFormElement = document.getElementById('scheduleForm');
+    const scheduleListElement = document.getElementById('scheduleList');
+
+    // Handle form submission
+    scheduleFormElement.addEventListener('submit', async function(event) {
+        event.preventDefault();
+        await createNewScheduleEntry();
+    });
+
+    // Function to create a new schedule entry
+    async function createNewScheduleEntry() {
+        const dateTimeValue = document.getElementById('scheduleDateTime').value;
+        const positionValue = document.getElementById('positionInput').value.trim();
+        const infoValue = document.getElementById('infoInput').value.trim();
+
+        // Input validation
+        if (!positionValue) {
+            displayAlert("Please specify the position");
+            return;
+        }
+
+        const selectedDateTime = new Date(dateTimeValue);
+        if (isNaN(selectedDateTime.getTime())) {
+            displayAlert("Please select a valid date and time");
+            return;
+        }
+
+        try {
+            // Add to database
+            await addDoc(collection(database, "workSchedules"), {
+                scheduledTime: selectedDateTime,
+                position: positionValue,
+                isAssigned: false,
+                assignedPerson: null,
+                additionalInfo: infoValue || "No additional information"
+            });
+
+            console.log("New schedule entry created");
+            scheduleFormElement.reset();
+        } catch (errorData) {
+            console.error("Error creating schedule entry:", errorData);
+            displayAlert("Unable to create schedule entry. Please try again.");
+        }
+    }
+
+    // Initialize real-time data listener
+    function initializeDataListener() {
+        const dataQuery = query(collection(database, "workSchedules"), orderBy("scheduledTime", "asc"));
+
+        onSnapshot(dataQuery, (querySnapshot) => {
+            scheduleListElement.innerHTML = "";
+
+            if (querySnapshot.empty) {
+                scheduleListElement.innerHTML = '<p class="no-data">No schedule entries available</p>';
+                return;
+            }
+
+            querySnapshot.forEach((documentData) => {
+                const scheduleData = documentData.data();
+                const documentId = documentData.id;
+
+                const scheduleElement = document.createElement("div");
+                scheduleElement.className = "schedule-item";
+
+                // Format the date display
+                let formattedDateString;
+                if (scheduleData.scheduledTime && scheduleData.scheduledTime.toDate) {
+                    const dateObject = scheduleData.scheduledTime.toDate();
+                    formattedDateString = dateObject.toLocaleString('en-US', {
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                        hour12: true
+                    });
+                } else {
+                    formattedDateString = "Date not specified";
+                }
+
+                // Determine if assigned and get person name
+                const isCurrentlyAssigned = scheduleData.isAssigned === true;
+                const personName = scheduleData.assignedPerson || "Unassigned";
+
+                scheduleElement.innerHTML = `
+                    <h3 class="item-title">${scheduleData.position || "Unspecified Position"}</h3>
+                    
+                    <div class="item-detail">
+                        <span class="detail-label">Scheduled:</span>
+                        <span>${formattedDateString}</span>
+                    </div>
+                    
+                    ${scheduleData.additionalInfo ? `
+                    <div class="item-detail">
+                        <span class="detail-label">Details:</span>
+                        <span>${scheduleData.additionalInfo}</span>
+                    </div>
+                    ` : ''}
+                    
+                    <div class="item-detail">
+                        <span class="detail-label">Assigned To:</span>
+                        <div>
+                            ${isCurrentlyAssigned ? 
+                                `<span class="assigned-person">${personName}</span>` : 
+                                '<span>Available for assignment</span>'}
+                        </div>
+                    </div>
+                    
+                    <button class="action-btn ${isCurrentlyAssigned ? 'remove-btn' : 'assign-btn'}" 
+                            data-docid="${documentId}">
+                        ${isCurrentlyAssigned ? 'Release Assignment' : 'Assign to Me'}
+                    </button>
+                `;
+
+                scheduleListElement.appendChild(scheduleElement);
+            });
+
+            // Add event listeners to buttons
+            addButtonEventHandlers();
+        });
+    }
+
+    // Add event handlers to action buttons
+    function addButtonEventHandlers() {
+        document.querySelectorAll(".assign-btn").forEach(buttonElement => {
+            buttonElement.addEventListener("click", async (eventObject) => {
+                const personName = prompt("Please enter your name for this assignment:");
+                if (personName && personName.trim() !== "") {
+                    await assignScheduleEntry(eventObject.target.dataset.docid, personName.trim());
+                } else {
+                    displayAlert("Name is required for assignment");
+                }
+            });
+        });
+
+        document.querySelectorAll(".remove-btn").forEach(buttonElement => {
+            buttonElement.addEventListener("click", async (eventObject) => {
+                const confirmAction = confirm("Are you sure you want to release this assignment?");
+                if (confirmAction) {
+                    await releaseScheduleAssignment(eventObject.target.dataset.docid);
+                }
+            });
+        });
+    }
+
+    // Assign a schedule entry to a person
+    async function assignScheduleEntry(documentId, personName) {
+        try {
+            await updateDoc(doc(database, "workSchedules", documentId), {
+                isAssigned: true,
+                assignedPerson: personName
+            });
+            console.log(`Schedule assigned to ${personName}`);
+        } catch (errorData) {
+            console.error("Error assigning schedule:", errorData);
+            displayAlert("Unable to process assignment. Please try again.");
+        }
+    }
+
+    // Release a schedule assignment
+    async function releaseScheduleAssignment(documentId) {
+        try {
+            await updateDoc(doc(database, "workSchedules", documentId), {
+                isAssigned: false,
+                assignedPerson: null
+            });
+            console.log("Assignment released");
+        } catch (errorData) {
+            console.error("Error releasing assignment:", errorData);
+            displayAlert("Unable to release assignment. Please try again.");
+        }
+    }
+
+    // Display alert messages
+    function displayAlert(messageText) {
+        alert(messageText);
+    }
+
+    // Start the application
+    initializeDataListener();
+</script>
+</body>
+</html>
